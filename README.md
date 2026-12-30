@@ -59,7 +59,7 @@ The API tests use a separate SQLite `test.db`, reset before the test run. Tests 
 The repository includes a Render Blueprint (`render.yaml`) for the Express API and a Vercel configuration (`vercel.json`) for the Vite frontend. The API uses PostgreSQL in production and SQLite only for local development and tests.
 
 1. Create a Neon PostgreSQL project. The Singapore region is a good choice for this app. From Neon’s connection details, copy both the pooled connection string and the direct connection string.
-2. In Render, create a Blueprint from this GitHub repository. When prompted for environment values, set `DATABASE_URL` to Neon’s pooled connection string and `DIRECT_URL` to its direct connection string. These are secrets: enter them in Render and do not commit them to the repository. The API uses `DATABASE_URL`; production migrations use `DIRECT_URL`.
+2. In Render, create a Blueprint from this GitHub repository. When prompted for environment values, set `DATABASE_URL` to Neon’s pooled connection string and `DATABASE_URL_UNPOOLED` to its direct connection string. These are secrets: enter them in Render and do not commit them to the repository. The API uses `DATABASE_URL`; production migrations use `DATABASE_URL_UNPOOLED`.
 3. After the Render API is live, copy its public URL (for example, `https://gst-invoice-api.onrender.com`). Import the same repository into Vercel using the repository root, set `VITE_API_BASE_URL` to that Render URL, and deploy.
 4. Copy the Vercel production origin (for example, `https://your-site.vercel.app`) into the Render service’s `ALLOWED_ORIGINS` environment variable. Use the exact HTTPS origin with no trailing slash, then redeploy the API. Add preview origins only if you intend to use them.
 
@@ -67,4 +67,4 @@ The free Render API spins down after 15 minutes without traffic and can take abo
 
 There is deliberately no login or access code. Anyone who can reach the API can view and change the shop’s shared invoice data; CORS is not authentication. Use this deployment only if that public access is acceptable.
 
-The production database starts empty. Existing invoices in the local SQLite database are not transferred automatically and remain on the development machine. Deployment still requires creating the Neon project and connecting the GitHub repository in your Render and Vercel accounts.
+A newly provisioned production database starts empty; existing Neon records are preserved. Existing invoices in the local SQLite database are not transferred automatically and remain on the development machine. Deployment still requires connecting the GitHub repository in your Render and Vercel accounts.
