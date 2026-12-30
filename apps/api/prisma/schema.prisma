@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ShopSettings {
+  id        Int      @id @default(1)
+  name      String
+  address   String
+  city      String
+  state     String   @default("Maharashtra")
+  updatedAt DateTime @updatedAt
+}
+
+model InvoiceSequence {
+  id         Int @id @default(1)
+  lastNumber Int @default(0)
+}
+
+model Invoice {
+  id             Int           @id @default(autoincrement())
+  number         String        @unique
+  customerName   String
+  customerState  String
+  invoiceDate    DateTime
+  subtotalPaise  BigInt
+  totalPaise     BigInt
+  shopName       String
+  shopAddress    String
+  shopCity       String
+  shopState      String        @default("Maharashtra")
+  createdAt      DateTime      @default(now())
+  items          InvoiceItem[]
+  payments       Payment[]
+}
+
+model InvoiceItem {
+  id             Int     @id @default(autoincrement())
+  invoiceId      Int
+  description    String
+  unit           String  @default("unit")
+  quantityMilli  Int
+  unitPricePaise BigInt
+  gstRate        Int
+  taxablePaise   BigInt
+  cgstPaise      BigInt
+  sgstPaise      BigInt
+  igstPaise      BigInt
+  totalPaise     BigInt
+  invoice        Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  invoiceId   Int
+  amountPaise BigInt
+  paidAt      DateTime @default(now())
+  createdAt   DateTime @default(now())
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+}

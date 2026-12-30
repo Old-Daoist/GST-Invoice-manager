@@ -1,0 +1,24 @@
+{
+  "name": "gst-invoice-manager",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @gst-invoice/api\" \"npm run dev -w @gst-invoice/web\"",
+    "build": "npm run build -w @gst-invoice/api && npm run build -w @gst-invoice/web",
+    "test": "npm run test -w @gst-invoice/api",
+    "db:generate": "npm run db:generate -w @gst-invoice/api",
+    "db:migrate": "npm run db:migrate -w @gst-invoice/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prisma": "^6.19.0",
+    "typescript": "^7.1.2"
+  }
+}
