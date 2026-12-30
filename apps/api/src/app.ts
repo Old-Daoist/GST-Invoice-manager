@@ -120,14 +120,19 @@ export function createApp(prisma: PrismaClient) {
       'total-desc': [{ totalPaise: 'desc' }, { id: 'desc' }],
     };
     const ordering = sortOrders[sort] ?? [{ invoiceDate: 'desc' }, { id: 'desc' }];
+    const searchPattern = `%${search.toLowerCase()}%`;
+    const matchingInvoiceIds = search
+      ? await prisma.$queryRaw<Array<{ id: number }>>(Prisma.sql`
+          SELECT "id" FROM "Invoice"
+          WHERE LOWER("number") LIKE ${searchPattern}
+            OR LOWER("customerName") LIKE ${searchPattern}
+        `)
+      : undefined;
 
     const invoices = await prisma.invoice.findMany({
-      where: search ? {
-        OR: [
-          { number: { contains: search } },
-          { customerName: { contains: search } },
-        ],
-      } : undefined,
+      where: matchingInvoiceIds
+        ? { id: { in: matchingInvoiceIds.map((invoice) => invoice.id) } }
+        : undefined,
       orderBy: ordering,
       include: { items: true, payments: true },
     });

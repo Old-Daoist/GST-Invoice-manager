@@ -56,13 +56,15 @@ The API tests use a separate SQLite `test.db`, reset before the test run. Tests 
 
 ## Deploying to Render and Vercel
 
-The repository includes a Render Blueprint (`render.yaml`) for the Express API and a Vercel configuration (`vercel.json`) for the Vite frontend.
+The repository includes a Render Blueprint (`render.yaml`) for the Express API and a Vercel configuration (`vercel.json`) for the Vite frontend. The API uses PostgreSQL in production and SQLite only for local development and tests.
 
-1. Push the repository to GitHub and create a Render Blueprint from it. The API uses a paid single-instance service because Render persistent disks are required for SQLite; the disk is mounted at `/var/data`, and production migrations run at service startup after the disk is mounted.
-2. After Render creates the API, copy its public service URL (for example, `https://gst-invoice-api.onrender.com`).
-3. Import the same repository into Vercel with the repository root as the project root. Add `VITE_API_BASE_URL` as a production environment variable with the Render API URL, then deploy.
-4. Copy the Vercel production domain and replace `ALLOWED_ORIGINS` in the Render service environment with that exact HTTPS origin (no trailing slash). Redeploy the API. Add additional exact origins only if you intend to use Vercel preview deployments.
+1. Create a Neon PostgreSQL project. The Singapore region is a good choice for this app. From Neon’s connection details, copy both the pooled connection string and the direct connection string.
+2. In Render, create a Blueprint from this GitHub repository. When prompted for environment values, set `DATABASE_URL` to Neon’s pooled connection string and `DIRECT_URL` to its direct connection string. These are secrets: enter them in Render and do not commit them to the repository. The API uses `DATABASE_URL`; production migrations use `DIRECT_URL`.
+3. After the Render API is live, copy its public URL (for example, `https://gst-invoice-api.onrender.com`). Import the same repository into Vercel using the repository root, set `VITE_API_BASE_URL` to that Render URL, and deploy.
+4. Copy the Vercel production origin (for example, `https://your-site.vercel.app`) into the Render service’s `ALLOWED_ORIGINS` environment variable. Use the exact HTTPS origin with no trailing slash, then redeploy the API. Add preview origins only if you intend to use them.
 
-The Render service keeps a single API instance because SQLite on a persistent disk is not a multi-instance database. Render disk-backed deploys briefly stop the existing instance before starting the new one. The Blueprint starts with `http://localhost:5173` in `ALLOWED_ORIGINS`; replace it with the Vercel domain before using the public site. CORS is not an access-control mechanism; the deployed API is open by design.
+The free Render API spins down after 15 minutes without traffic and can take about a minute to start again. Neon’s free plan also has usage limits and suspends inactive compute, so the first request after inactivity may be slow. The Blueprint starts with `http://localhost:5173` in `ALLOWED_ORIGINS`; replace it with the Vercel origin before using the public site.
 
-The first production deployment starts with an empty database; existing local invoices remain in the local database. Moving local records to Render would require a separate secure data-transfer step. Actual deployment also requires connecting the repository and setting the provider environment values in your Render and Vercel accounts.
+There is deliberately no login or access code. Anyone who can reach the API can view and change the shop’s shared invoice data; CORS is not authentication. Use this deployment only if that public access is acceptable.
+
+The production database starts empty. Existing invoices in the local SQLite database are not transferred automatically and remain on the development machine. Deployment still requires creating the Neon project and connecting the GitHub repository in your Render and Vercel accounts.

@@ -2,20 +2,18 @@ services:
   - type: web
     name: gst-invoice-api
     runtime: node
-    plan: 0.5c-512mb
+    plan: free
     region: singapore
     numInstances: 1
-    buildCommand: npm ci && npm run db:generate -w @gst-invoice/api && npm run build -w @gst-invoice/api
-    startCommand: npm run db:migrate:deploy -w @gst-invoice/api && npm run start -w @gst-invoice/api
+    buildCommand: npm ci && npm run db:generate:postgres -w @gst-invoice/api && npm run build -w @gst-invoice/api
+    startCommand: npm run db:migrate:deploy:postgres -w @gst-invoice/api && npm run start -w @gst-invoice/api
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        value: file:/var/data/invoices.db
+        sync: false
+      - key: DIRECT_URL
+        sync: false
       - key: ALLOWED_ORIGINS
         value: http://localhost:5173
-    disk:
-      name: invoice-data
-      mountPath: /var/data
-      sizeGB: 1
