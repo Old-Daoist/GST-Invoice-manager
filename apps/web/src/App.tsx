@@ -873,6 +873,20 @@ function Calculator() {
     setReplaceDisplay(true);
   }
 
+  function percent() {
+    const currentValue = Number(display);
+    if (!Number.isFinite(currentValue)) return;
+
+    const result = storedValue !== null && (operator === '+' || operator === '−')
+      ? storedValue * currentValue / 100
+      : currentValue / 100;
+    if (!Number.isFinite(result)) return;
+
+    setLastEquation(`${formatNumber(currentValue)}% = ${formatNumber(result)}`);
+    setDisplay(String(Number(result.toPrecision(10))));
+    setReplaceDisplay(true);
+  }
+
   function clear() {
     setDisplay('0');
     setStoredValue(null);
@@ -881,7 +895,7 @@ function Calculator() {
     setLastEquation('');
   }
 
-  const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', 'C', '0', '.', '+'];
+  const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '+'];
   return (
     <section className="rounded-xl border border-[#dedaf0] bg-[#fcfbff] p-4">
       <div className="mb-3 flex items-center justify-between">
@@ -896,18 +910,33 @@ function Calculator() {
       <div className="mb-2 overflow-hidden rounded-lg bg-[#f1eff9] px-3 py-3 text-right font-mono text-lg text-[#302a4b]" aria-live="polite">
         {display}
       </div>
+      <div className="mb-1.5 grid grid-cols-2 gap-1.5">
+        <button
+          aria-label="Clear calculator"
+          className="rounded-md bg-[#f5f5f4] py-2 text-sm font-medium text-slate-500 hover:bg-slate-100"
+          onClick={clear}
+          type="button"
+        >
+          C
+        </button>
+        <button
+          className="rounded-md bg-[#e9e3fa] py-2 text-sm font-medium text-[#62489e] hover:bg-[#ded6f5]"
+          onClick={percent}
+          type="button"
+        >
+          %
+        </button>
+      </div>
       <div className="grid grid-cols-4 gap-1.5">
         {keys.map((key) => (
           <button
-            className={`rounded-md py-2 text-sm font-medium ${
+            className={`rounded-md py-2 text-sm font-medium ${key === '0' ? 'col-span-2' : ''} ${
               ['÷', '×', '−', '+'].includes(key)
                 ? 'bg-[#e9e3fa] text-[#62489e] hover:bg-[#ded6f5]'
-                : key === 'C'
-                  ? 'bg-[#f5f5f4] text-slate-500 hover:bg-slate-100'
-                  : 'bg-white text-slate-700 hover:bg-slate-50'
+                : 'bg-white text-slate-700 hover:bg-slate-50'
             }`}
             key={key}
-            onClick={() => key === 'C' ? clear() : ['÷', '×', '−', '+'].includes(key) ? chooseOperator(key) : append(key)}
+            onClick={() => ['÷', '×', '−', '+'].includes(key) ? chooseOperator(key) : append(key)}
             type="button"
           >
             {key}

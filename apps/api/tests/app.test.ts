@@ -92,6 +92,11 @@ describe('invoice API', () => {
     expect(created.body.total).toBe('118.00');
     expect(created.body.status).toBe('Unpaid');
 
+    await request(app).post(`/api/invoices/${created.body.id}/payments`)
+      .send({ amount: '0' }).expect(400);
+    await request(app).post(`/api/invoices/${created.body.id}/payments`)
+      .send({ amount: '-1.00' }).expect(400);
+
     const partial = await request(app).post(`/api/invoices/${created.body.id}/payments`)
       .send({ amount: '50.00', paidAt: '2026-12-29' }).expect(201);
     expect(partial.body.status).toBe('Partially Paid');
