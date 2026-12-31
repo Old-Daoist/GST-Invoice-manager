@@ -4,6 +4,17 @@ A simple invoicing app for one shop owner. Create GST invoices, track payments, 
 
 **Live app:** https://gst-invoice-manager-olive.vercel.app/
 
+## Tech stack
+
+Versions below are the versions currently locked in `package-lock.json`.
+
+- **Runtime:** Node.js 24.x; npm 11 or newer
+- **Frontend:** React 19.3.1, TypeScript 7.1.2, Vite 8.4.6, Tailwind CSS 4.3.5
+- **API:** Express 5.3.0, Prisma 6.19.3, Zod 4.6.7
+- **Tests:** Vitest 5.1.2, Supertest 7.1.5
+- **Database:** SQLite for local development; Neon PostgreSQL in production
+- **Hosting:** Vercel frontend and Render API
+
 ## Features
 
 - Create, search, sort, and view invoices.
@@ -14,19 +25,26 @@ A simple invoicing app for one shop owner. Create GST invoices, track payments, 
 
 ## Run locally
 
-You need Node.js 24 or newer and npm 11 or newer.
+You need Node.js 24.x and npm 11 or newer.
 
-From the project root:
+Clone the repository and enter its folder:
+
+```powershell
+git clone https://github.com/Old-Daoist/GST-Invoice-manager.git
+cd GST-Invoice-manager
+```
+
+Set up the local database and start the app:
 
 ```powershell
 Copy-Item .env.example apps/api/.env
-npm install
+npm ci
 npm run db:generate
 npm run db:migrate
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. The API runs on port `3000`. The sample environment file uses SQLite for local development.
+Open the Vite URL shown in the terminal. The API runs on port `3000`. Local development uses SQLite, so Neon and Render are not required to run the app locally.
 
 ## Check the work
 
